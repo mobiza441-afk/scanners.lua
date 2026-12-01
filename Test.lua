@@ -566,4 +566,29 @@ closeBtn.MouseButton1Click:Connect(function()
 	pcall(function() ui:Destroy() end)
 end)
 
--- drag (PC + มื
+-- drag (PC + มือถือ)
+local UIS = game:GetService("UserInputService")
+local dragging, dragStart, startPos
+local function beginDrag(input)
+	dragging = true
+	dragStart = input.Position
+	startPos = win.Position
+end
+bar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		beginDrag(input)
+	end
+end)
+UIS.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local d = input.Position - dragStart
+		win.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+	end
+end)
+UIS.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = false
+	end
+end)
+
+Core.UI = ui
